@@ -1,17 +1,16 @@
 {
+  "name": "max-animation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable 2.5D animation engine for Max Asks Why",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/server.js",
+    "render": "node scripts/render.js",
+    "test": "node --check scripts/server.js && node --check scripts/render.js"
+  },
   "dependencies": {
     "playwright": "^1.66.1",
     "three": "^0.160.0"
-  },
-  "name": "max-animation",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "devDependencies": {},
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  }
 }
