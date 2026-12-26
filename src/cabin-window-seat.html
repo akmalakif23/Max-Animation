@@ -5,7 +5,7 @@
 <body><script type="module">
 import * as THREE from 'three';
 const W=720,H=1280,scene=new THREE.Scene();
-scene.background=new THREE.Color('#9dc9e1');scene.fog=new THREE.Fog('#9dc9e1',18,34);
+scene.background=new THREE.Color('#9dc9e1');scene.fog=new THREE.Fog('#9dc9e1',24,48);
 const camera=new THREE.PerspectiveCamera(43,W/H,.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
@@ -43,16 +43,16 @@ x.restore()}
 draw(0);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
 const mesh=new THREE.Mesh(new THREE.PlaneGeometry(kind==='mom'?2.65:2.75,3.45),material);mesh.castShadow=false;return {mesh,draw,tex,c}}
 const max=character('max'),mom=character('mom');scene.add(max.mesh,mom.mesh);
-max.mesh.position.set(.95,2.85,4.2);mom.mesh.position.set(-1.15,2.85,4.2);
-const passengers=[];for(let i=0;i<4;i++){const p=character('mom');p.mesh.scale.setScalar(.55);p.mesh.position.set((i%2?3.1:-3.1),1.9,-4.5-Math.floor(i/2)*3.1);scene.add(p.mesh);passengers.push(p)}
+max.mesh.position.set(.95,2.15,6.1);mom.mesh.position.set(-1.15,2.15,6.1);
+const passengers=[];for(let i=0;i<4;i++){const p=character('mom');p.mesh.scale.setScalar(.55);p.mesh.position.set((i%2?3.1:-3.1),1.9,-5.5-Math.floor(i/2)*3.1);scene.add(p.mesh);passengers.push(p)}
 // Window-side armrest and small tray props.
-box(1.8,.16,1.1,trim,-.1,1.15,5.0);box(.8,.05,.45,mat('#e6e2d8'),-.1,1.27,5.0);
+// Removed the foreground tray: it was incorrectly occluding the characters' torsos.
 window.renderAt=(t)=>{max.draw(t,t>7.3?.9:0,t<4?1:-.7);mom.draw(t,t>8?.2:0,t<4?-1:.8);max.tex.needsUpdate=true;mom.tex.needsUpdate=true;
 passengers.forEach((p,i)=>{p.draw(t+i*.2,0,Math.sin(t+i)*.2);p.tex.needsUpdate=true});
 let shot=t<3.5?0:t<7?1:2;
-if(shot===0){camera.position.set(0,3.4,15.5);camera.lookAt(0,2.75,-1.5)}
-else if(shot===1){camera.position.set(2.2,3.5,11.2);camera.lookAt(.95,2.9,4.2)}
-else{camera.position.set(-2.8,3.5,11.5);camera.lookAt(-1.15,2.9,4.2)}
+if(shot===0){camera.position.set(0,3.1,17.2);camera.lookAt(0,2.15,0.0)}
+else if(shot===1){camera.position.set(2.2,2.9,13.2);camera.lookAt(.95,2.2,6.1)}
+else{camera.position.set(-2.8,2.9,13.4);camera.lookAt(-1.15,2.2,6.1)}
 max.mesh.rotation.y=shot===1?-.08:.03;mom.mesh.rotation.y=shot===2?.08:-.03;
 renderer.render(scene,camera)};
 window.renderAt(0);
