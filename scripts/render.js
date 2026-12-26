@@ -5,8 +5,9 @@ import path from 'node:path';
 
 const outDir = path.resolve('output');
 const framesDir = path.join(outDir, 'frames');
+if (fs.existsSync(framesDir)) fs.rmSync(framesDir, { recursive: true, force: true });
 fs.mkdirSync(framesDir, { recursive: true });
-const duration = 4;
+const duration = 12;
 const fps = 24;
 const total = duration * fps;
 
@@ -24,10 +25,11 @@ try {
   }
   await browser.close();
   browser = null;
-  const ff = spawn('ffmpeg', ['-y','-framerate',String(fps),'-i',path.join(framesDir,'frame-%05d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',path.join(outDir,'max-engine-test.mp4')], { stdio: 'inherit' });
+  const output = path.join(outDir, 'max-cabin-test.mp4');
+  const ff = spawn('ffmpeg', ['-y','-framerate',String(fps),'-i',path.join(framesDir,'frame-%05d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',output], { stdio: 'inherit' });
   const code = await new Promise((resolve,reject) => { ff.on('close',resolve); ff.on('error',reject); });
   if (code !== 0) throw new Error(`FFmpeg exited with code ${code}`);
-  console.log('Rendered output/max-engine-test.mp4');
+  console.log('Rendered output/max-cabin-test.mp4');
 } finally {
   if (browser) await browser.close();
   server.kill();
