@@ -1,171 +1,166 @@
 import * as THREE from 'three';
 
-const W = 720, H = 1280;
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#8cc9f2');
-scene.fog = new THREE.Fog('#8cc9f2', 18, 42);
-
-const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
-camera.position.set(0, 3.3, 11.8);
-camera.lookAt(0, 2.15, 0);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1);
-renderer.setSize(W, H);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+const W=720,H=1280;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#d9d2c9');
+scene.fog=new THREE.Fog('#d9d2c9',17,38);
+const camera=new THREE.PerspectiveCamera(39,W/H,0.1,100);
+camera.position.set(0,3.5,13.8);
+camera.lookAt(0,2.5,-1.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xeaf7ff, 0x53627e, 2.0));
-const sun = new THREE.DirectionalLight(0xffedcf, 3.1);
-sun.position.set(-5, 9, 7);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-scene.add(sun);
-const rim = new THREE.DirectionalLight(0x75baff, 1.1);
-rim.position.set(5, 4, -5);
-scene.add(rim);
-
-const mat = (color, roughness = 0.82) => new THREE.MeshStandardMaterial({ color, roughness });
-const M = {
-  orange: mat('#f28b2d'), orangeDark: mat('#cf6420'), yellow: mat('#ffd34d'),
-  blue: mat('#20365f'), turquoise: mat('#36c9c0'), skin: mat('#ffd2b5'),
-  white: mat('#fffdf7'), iris: mat('#258bd5', 0.35), black: mat('#20202b'),
-  blush: mat('#ee9995'), ground: mat('#d8e5ed'), road: mat('#596b7e'),
-  window: mat('#b8e5f7', 0.4), buildingA: mat('#e8a96d'), buildingB: mat('#8cafd0'),
-  leaf: mat('#4d9c70'), trunk: mat('#79533c')
+scene.add(new THREE.HemisphereLight(0xfff7ed,0x646b83,2.1));
+const key=new THREE.DirectionalLight(0xffe2c1,2.6);key.position.set(-4,9,8);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0x9bc9ff,1.1);fill.position.set(5,4,-6);scene.add(fill);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const M={
+ wall:mat('#eee4d8'),wallDark:mat('#c9bcae'),floor:mat('#776f6a'),carpet:mat('#9d8e85'),
+ seat:mat('#345d8c'),seatLight:mat('#4c79a7'),seatDark:mat('#203f68'),
+ orange:mat('#f28b2d'),yellow:mat('#ffd34d'),blue:mat('#24385e'),teal:mat('#38c6bd'),
+ skin:mat('#fff1df'),outline:mat('#292039'),white:mat('#fffdf8'),purple:mat('#5633a2'),
+ iris:mat('#3b91d4'),blush:mat('#ed9a9a'),black:mat('#211c2a'),
+ window:mat('#8ed0ef',.32),metal:mat('#b8b3ad')
 };
-
-function roundedBlock(width, height, depth, radius, material) {
-  const s = new THREE.Shape();
-  const x = -width / 2, y = -height / 2, r = Math.min(radius, width / 2, height / 2);
-  s.moveTo(x + r, y);
-  s.lineTo(x + width - r, y); s.quadraticCurveTo(x + width, y, x + width, y + r);
-  s.lineTo(x + width, y + height - r); s.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-  s.lineTo(x + r, y + height); s.quadraticCurveTo(x, y + height, x, y + height - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.05, depth - 0.08), bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04, curveSegments: 6 });
-  g.translate(0, 0, -depth / 2 + 0.04);
-  const mesh = new THREE.Mesh(g, material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+function box(parent,w,h,d,material,x,y,z,bevel=.04){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
-function add(mesh, parent, x, y, z) { mesh.position.set(x, y, z); parent.add(mesh); return mesh; }
-function sphere(parent, scale, material, x, y, z) {
-  const o = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), material);
-  o.scale.set(...scale); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o;
+function rounded(parent,w,h,d,r,material,x,y,z){
+ const shape=new THREE.Shape();shape.moveTo(-w/2+r,-h/2);shape.lineTo(w/2-r,-h/2);shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);shape.lineTo(w/2,h/2-r);shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);shape.lineTo(-w/2+r,h/2);shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);shape.lineTo(-w/2,-h/2+r);shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+ const g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025});g.translate(0,0,-d/2);
+ const mesh=new THREE.Mesh(g,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function sphere(parent,rx,ry,rz,material,x,y,z,segments=24){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,18),material);m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
 }
 
-// Environment: a colorful, simplified 3D town street with depth.
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), M.ground);
-ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true; scene.add(ground);
-const road = new THREE.Mesh(new THREE.PlaneGeometry(60, 5), M.road);
-road.rotation.x = -Math.PI / 2; road.position.set(0, -0.025, -7); scene.add(road);
-for (let i = -2; i <= 2; i++) {
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.025, 0.12), M.yellow);
-  dash.position.set(i * 3.2, 0.01, -7); scene.add(dash);
+// Airplane cabin shell, aisle and overhead bins.
+box(scene,13,.28,27,M.floor,0,-.16,-7);
+box(scene,13,.12,27,M.carpet,0,.02,-7);
+box(scene,13,.28,27,M.wall,0,6.4,-7);
+box(scene,.25,6.5,27,M.wall,-6.25,3.1,-7);
+box(scene,.25,6.5,27,M.wall,6.25,3.1,-7);
+box(scene,12,.22,27,M.wallDark,0,6.05,-7);
+for(let side of [-1,1]){
+ box(scene,1.05,.42,25,M.wallDark,side*5.55,5.5,-7);
+ for(let row=0;row<6;row++){
+  const z=2-row*3.3;
+  const frame=box(scene,.12,1.3,1.65,M.wallDark,side*6.08,3.75,z);
+  const win=box(scene,.08,1.08,1.4,M.window,side*6.0,3.75,z);
+ }
 }
-function building(x, z, w, h, material) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.5), material);
-  b.position.set(x, h / 2 - 0.02, z); b.castShadow = true; b.receiveShadow = true; scene.add(b);
-  for (let yy = 1.1; yy < h - 0.4; yy += 1.05) {
-    for (let xx = -w / 2 + 0.45; xx < w / 2 - 0.2; xx += 0.85) {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.035), M.window);
-      win.position.set(x + xx, yy, z + 0.77); scene.add(win);
-    }
-  }
+// Ceiling lights.
+for(let z=3;z>-18;z-=3.2){
+ box(scene,.16,.07,1.1,mat('#fff3ce'),-2.9,6.18,z);
+ box(scene,.16,.07,1.1,mat('#fff3ce'),2.9,6.18,z);
 }
-building(-5.2, -9, 3.0, 7.5, M.buildingA);
-building(-1.8, -10, 2.7, 5.5, M.buildingB);
-building(5.1, -9.5, 3.1, 8.2, M.buildingB);
-building(1.8, -11, 2.4, 5.0, M.buildingA);
-function tree(x, z) {
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.5, 8), M.trunk);
-  trunk.position.set(x, 0.75, z); trunk.castShadow = true; scene.add(trunk);
-  sphere(scene, [0.72, 0.8, 0.65], M.leaf, x, 1.85, z);
-  sphere(scene, [0.52, 0.55, 0.5], mat('#66b77d'), x - 0.38, 2.1, z + 0.08);
+// Seat rows receding into cabin, leaving a center aisle.
+function makeSeat(x,z,color){
+ const group=new THREE.Group();scene.add(group);
+ rounded(group,1.42,1.85,.48,.22,mat(color),0,1.5,0);
+ rounded(group,1.34,.22,.95,.12,M.seatDark,0,.62,.23);
+ rounded(group,1.18,.28,.58,.1,M.seatLight,0,.92,.32);
+ box(group,.12,.8,.85,M.metal,-.73,1.05,.1);
+ box(group,.12,.8,.85,M.metal,.73,1.05,.1);
+ group.position.set(x,0,z);return group;
 }
-tree(-3.8, -4.8); tree(4.1, -5.4);
-
-// Max: stylized blocky-cartoon 2.5D hero. Facial features and limbs are separate for animation.
-const max = new THREE.Group();
-scene.add(max);
-const torso = new THREE.Group(); max.add(torso);
-const body = add(roundedBlock(1.05, 1.18, 0.62, 0.19, M.orange), torso, 0, 1.48, 0);
-const zig = new THREE.Group(); torso.add(zig);
-for (let row = 0; row < 3; row++) {
-  const points = [];
-  for (let j = 0; j <= 8; j++) points.push(new THREE.Vector3(-0.43 + j * 0.108, 1.82 - row * 0.28 + (j % 2 ? -0.065 : 0.065), 0.326));
-  const curve = new THREE.CatmullRomCurve3(points);
-  const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.027, 6, false), M.yellow);
-  zig.add(line);
+for(let row=0;row<5;row++){
+ const z=1-row*3.15;
+ for(const x of [-4.15,-2.55,2.55,4.15]) makeSeat(x,z,row%2?'#385e88':'#31547d');
 }
 
-// Head and signature orange beanie.
-const head = new THREE.Group(); max.add(head);
-add(roundedBlock(1.22, 1.08, 0.78, 0.28, M.skin), head, 0, 2.55, 0);
-const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.64, 0.48, 32, 1), M.orange);
-hat.position.set(0, 3.18, 0); hat.castShadow = true; head.add(hat);
-const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.67, 0.13, 32), M.orangeDark);
-brim.position.set(0, 2.98, 0); head.add(brim);
-const badge = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), M.yellow);
-badge.position.set(0, 3.18, 0.646); head.add(badge);
-const badgeDot = sphere(head, [0.045, 0.045, 0.025], M.orangeDark, 0, 3.18, 0.67);
-
-// Eyes, brows, cheeks and a toothless smile.
-const eyes = [];
-for (const x of [-0.25, 0.25]) {
-  sphere(head, [0.19, 0.235, 0.075], M.white, x, 2.61, 0.402);
-  const pupil = sphere(head, [0.09, 0.125, 0.045], M.iris, x + 0.025, 2.59, 0.468);
-  sphere(head, [0.032, 0.045, 0.02], M.white, x + 0.045, 2.64, 0.505);
-  eyes.push(pupil);
-  const brow = add(roundedBlock(0.28, 0.065, 0.06, 0.03, M.orangeDark), head, x, 2.91, 0.42);
-  brow.rotation.z = x < 0 ? 0.08 : -0.08;
+// Flat graphic passenger characters: simple outlined discs layered in 3D space.
+function makePassenger(x,z,shirt,scale=1,kind='calm'){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0.55,z);g.scale.setScalar(scale);
+ rounded(g,.9,1.0,.18,.24,M.outline,0,1.25,0);
+ rounded(g,.82,.94,.2,.22,mat(shirt),0,1.27,.035);
+ sphere(g,.64,.63,.16,M.outline,0,2.42,.02);
+ sphere(g,.59,.58,.16,M.skin,0,2.42,.07);
+ // simple expressive eyes and brows
+ for(const ex of [-.2,.2]){
+  rounded(g,.13,.075,.045,.03,M.outline,ex,2.49,.22);
+  rounded(g,.19,.045,.04,.02,M.outline,ex,2.72,.22);
+ }
+ if(kind==='worried'){
+  sphere(g,.09,.11,.04,M.blush,-.39,2.25,.19);sphere(g,.09,.11,.04,M.blush,.39,2.25,.19);
+  rounded(g,.18,.045,.04,.02,M.outline,0,2.19,.23);
+ }else{
+  rounded(g,.19,.035,.04,.015,M.outline,0,2.2,.23);
+ }
+ // hair cap / accessory
+ sphere(g,.58,.17,.17,M.outline,0,2.91,.0);
+ return g;
 }
-sphere(head, [0.15, 0.075, 0.035], M.blush, -0.48, 2.32, 0.37);
-sphere(head, [0.15, 0.075, 0.035], M.blush, 0.48, 2.32, 0.37);
-const mouth = add(roundedBlock(0.22, 0.055, 0.045, 0.025, M.black), head, 0, 2.29, 0.405);
+const passengers=[];
+passengers.push(makePassenger(-3.35,-3.7,'#e2a35b',.83));
+passengers.push(makePassenger(3.35,-3.8,'#477fa8',.82,'worried'));
+passengers.push(makePassenger(-1.65,-7.0,'#b77b9b',.72));
+passengers.push(makePassenger(1.65,-7.0,'#d7a34e',.72,'worried'));
+passengers.push(makePassenger(-3.3,-10.2,'#4c987b',.65));
+passengers.push(makePassenger(3.3,-10.2,'#9c75b7',.65));
 
-// Pivoted arms with orange sleeves and turquoise cuffs.
-function limb(parent, x, y, length, material, width = 0.28) {
-  const pivot = new THREE.Group(); pivot.position.set(x, y, 0); parent.add(pivot);
-  add(roundedBlock(width, length, 0.34, 0.12, material), pivot, 0, -length / 2, 0);
-  return pivot;
+// Max hero in foreground, with thick dark outlines and flat facial layers.
+const max=new THREE.Group();scene.add(max);max.position.set(0,0.12,3.0);
+rounded(max,1.55,1.75,.34,.34,M.outline,0,1.55,0);
+rounded(max,1.43,1.62,.36,.31,M.orange,0,1.56,.04);
+// zig-zag sweater stripes on front
+for(let k=0;k<3;k++){
+ const pts=[];for(let j=0;j<=8;j++)pts.push(new THREE.Vector3(-.56+j*.14,1.95-k*.37+(j%2?-.09:.09),.245));
+ const curve=new THREE.CatmullRomCurve3(pts);const line=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.035,6,false),M.yellow);max.add(line);
 }
-const armL = limb(max, -0.69, 1.98, 0.82, M.orange, 0.31);
-const armR = limb(max, 0.69, 1.98, 0.82, M.orange, 0.31);
-for (const arm of [armL, armR]) {
-  sphere(arm, [0.18, 0.17, 0.17], M.skin, 0, -0.87, 0.02);
-  const cuff = add(roundedBlock(0.33, 0.15, 0.36, 0.06, M.yellow), arm, 0, -0.72, 0);
+// legs and turquoise shoes
+for(const x of [-.43,.43]){
+ rounded(max,.5,.98,.38,.13,M.outline,x,.55,0);
+ rounded(max,.43,.9,.4,.12,M.blue,x,.55,.04);
+ rounded(max,.68,.28,.7,.12,M.outline,x,.12,.22);
+ rounded(max,.61,.22,.66,.1,M.teal,x,.13,.25);
 }
-const legL = limb(max, -0.29, 0.94, 0.82, M.blue, 0.34);
-const legR = limb(max, 0.29, 0.94, 0.82, M.blue, 0.34);
-for (const [leg, x] of [[legL,-0.29],[legR,0.29]]) {
-  const shoe = add(roundedBlock(0.46, 0.25, 0.62, 0.09, M.turquoise), leg, 0, -0.86, 0.13);
-  shoe.rotation.x = -0.05;
+// arms
+const arms=[];
+for(const x of [-.98,.98]){
+ const pivot=new THREE.Group();pivot.position.set(x,2.05,0);max.add(pivot);
+ rounded(pivot,.48,1.18,.35,.2,M.outline,0,-.52,0);
+ rounded(pivot,.4,1.1,.36,.18,M.orange,0,-.52,.035);
+ sphere(pivot,.22,.2,.2,M.skin,0,-1.13,.05);
+ arms.push(pivot);
 }
+// Big round head and beanie.
+sphere(max,.91,.88,.29,M.outline,0,3.05,.0);
+sphere(max,.84,.81,.3,M.skin,0,3.05,.045);
+rounded(max,1.62,.28,.64,.12,M.outline,0,3.77,0);
+rounded(max,1.52,.23,.65,.1,M.orange,0,3.79,.04);
+sphere(max,.77,.35,.31,M.orange,0,3.94,-.01);
+sphere(max,.16,.13,.06,M.yellow,0,3.82,.36);
+// eyes, brows, cheeks
+const pupils=[];
+for(const x of [-.29,.29]){
+ sphere(max,.17,.22,.07,M.outline,x,3.13,.32);
+ sphere(max,.135,.18,.075,M.white,x,3.13,.37);
+ const p=sphere(max,.07,.11,.045,M.iris,x+.025,3.12,.43);pupils.push(p);
+ sphere(max,.027,.04,.02,M.white,x+.045,3.17,.47);
+ rounded(max,.3,.075,.07,.03,M.outline,x,3.48,.32);
+ sphere(max,.14,.075,.035,M.blush,x*1.8,2.84,.32);
+}
+const mouth=rounded(max,.27,.11,.07,.045,M.outline,0,2.77,.36);
+// subtle foreground table / tray for aircraft context
+rounded(scene,3.2,.16,1.0,.08,M.wallDark,0,2.0,4.5);
 
-// Soft contact shadow under the character.
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 40), new THREE.MeshBasicMaterial({ color: 0x52657a, transparent: true, opacity: 0.18 }));
-shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.012, 0); scene.add(shadow);
-
-window.renderAt = (seconds) => {
-  const t = seconds;
-  const walk = Math.sin(t * Math.PI * 2 * 1.25);
-  max.position.y = Math.abs(Math.sin(t * Math.PI * 2 * 1.25)) * 0.08;
-  max.position.x = Math.sin(t * 1.1) * 0.12;
-  torso.rotation.z = Math.sin(t * 2.5) * 0.025;
-  head.rotation.z = Math.sin(t * 1.7) * 0.035;
-  armL.rotation.z = walk * 0.32 - 0.08;
-  armR.rotation.z = -walk * 0.32 + 0.08;
-  legL.rotation.z = -walk * 0.22;
-  legR.rotation.z = walk * 0.22;
-  camera.position.x = Math.sin(t * 0.45) * 0.22;
-  camera.lookAt(0, 2.05, -0.2);
-  renderer.render(scene, camera);
+window.renderAt=(seconds)=>{
+ const t=seconds;
+ max.position.y=.12+Math.sin(t*2.4)*.035;
+ max.rotation.y=Math.sin(t*.7)*.045;
+ arms[0].rotation.z=Math.sin(t*2.1)*.08-.08;
+ arms[1].rotation.z=-Math.sin(t*2.1)*.08+.08;
+ passengers.forEach((p,i)=>{p.rotation.z=Math.sin(t*1.3+i)*.018;});
+ // Camera gently pushes in, then shifts to a reaction framing.
+ const push=Math.min(1,t/5);
+ camera.position.set(Math.sin(t*.22)*.12,3.5,13.8-push*.55);
+ camera.lookAt(0,2.45,-1.45);
+ renderer.render(scene,camera);
 };
 window.renderAt(0);
