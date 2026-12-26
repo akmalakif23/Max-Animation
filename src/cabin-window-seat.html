@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 const W=720,H=1280,scene=new THREE.Scene();
 scene.background=new THREE.Color('#9dc9e1');scene.fog=new THREE.Fog('#9dc9e1',18,34);
-const camera=new THREE.PerspectiveCamera(38,W/H,.1,100);
+const camera=new THREE.PerspectiveCamera(43,W/H,.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xfff3e4,0x50637d,2.2));
@@ -21,7 +21,7 @@ box(12,.22,27,trim,0,6.05,-7);
 for(const side of [-1,1]){box(1,.42,25,trim,side*5.55,5.5,-7);for(let row=0;row<6;row++){const z=2-row*3.3;box(.13,1.48,1.75,trim,side*6.08,3.75,z);box(.08,1.25,1.48,windowMat,side*6,3.75,z)}}
 for(let z=3;z>-19;z-=3.2){box(.16,.07,1.2,mat('#fff0cf'),-2.9,6.18,z);box(.16,.07,1.2,mat('#fff0cf'),2.9,6.18,z)}
 function makeSeat(x,z){const g=new THREE.Group();scene.add(g);function b(w,h,d,m,xx,yy,zz){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(xx,yy,zz);o.castShadow=true;g.add(o)}b(1.35,1.75,.55,seat,0,1.45,0);b(1.3,.25,.95,seat2,0,.58,.22);b(1.15,.24,.56,blue,0,.88,.32);b(.12,.78,.8,trim,-.7,1,.08);b(.12,.78,.8,trim,.7,1,.08);g.position.set(x,0,z)}
-for(let row=0;row<5;row++){let z=1-row*3.2;for(let x of [-4.15,-2.55,2.55,4.15])makeSeat(x,z)}
+for(let row=0;row<5;row++){let z=-1.2-row*3.2;for(let x of [-4.15,-2.55,2.55,4.15])makeSeat(x,z)}
 // 2D character art is drawn to transparent canvases and placed as planes in the real 3D cabin.
 function character(kind){const c=document.createElement('canvas');c.width=512;c.height=640;const x=c.getContext('2d');
 function path(d,fill,stroke='#30253c',lw=12){const p=new Path2D(d);if(fill){x.fillStyle=fill;x.fill(p)}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.lineJoin='round';x.lineCap='round';x.stroke(p)}}
@@ -29,8 +29,8 @@ function oval(a,b,rx,ry,fill,stroke='#30253c',lw=10){x.beginPath();x.ellipse(a,b
 function draw(t,emotion=0,look=0){x.clearRect(0,0,512,640);x.save();x.translate(256,320+Math.sin(t*2)*3);
 const mom=kind==='mom',shirt=mom?'#8964a2':'#f28b2d',skin='#fff0df';
 // body and shoulders
-path('M-145 600 Q-165 440 -112 386 Q-55 350 0 365 Q75 350 128 390 Q170 455 145 600Z',shirt);
-if(!mom){for(let yy=430;yy<570;yy+=58){path(`M-105 ${yy} l52 18 48 -21 50 22 62 -20`,null,'#ffd34c',13)}}else{path('M-35 385 L0 490 38 385', '#fff5e7',null)}
+path('M-145 620 Q-165 425 -112 365 Q-55 330 0 350 Q75 330 128 370 Q170 440 145 620Z',shirt);
+if(!mom){for(let yy=425;yy<585;yy+=48){path(`M-105 ${yy} l52 18 48 -21 50 22 62 -20`,null,'#ffd34c',13)}}else{path('M-35 365 L0 520 38 365', '#fff5e7',null);path('M-135 420 Q-165 470 -155 550',null,'#6d4e87',24);path('M135 420 Q165 470 155 550',null,'#6d4e87',24)}
 // head silhouette, hair and hat
 oval(0,245,173,174,skin);
 if(mom){path('M-172 247 Q-205 57 -50 63 Q120 38 177 183 L157 267 Q104 210 83 133 Q8 225 -135 209Z','#603b36');oval(112,105,40,34,'#603b36')}
@@ -41,18 +41,18 @@ oval(-119,303,24,13,'#f2a0a0',null);oval(119,303,24,13,'#f2a0a0',null);
 if(emotion>.45){oval(0,324,15+emotion*8,22+emotion*10,'#382638',null)}else path('M-28 320 Q0 340 29 318',null,'#382638',12);
 x.restore()}
 draw(0);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
-const mesh=new THREE.Mesh(new THREE.PlaneGeometry(kind==='mom'?2.05:2.15,2.7),material);mesh.castShadow=false;return {mesh,draw,tex,c}}
+const mesh=new THREE.Mesh(new THREE.PlaneGeometry(kind==='mom'?2.65:2.75,3.45),material);mesh.castShadow=false;return {mesh,draw,tex,c}}
 const max=character('max'),mom=character('mom');scene.add(max.mesh,mom.mesh);
-max.mesh.position.set(.9,2.35,2.9);mom.mesh.position.set(-1.15,2.35,2.9);
-const passengers=[];for(let i=0;i<4;i++){const p=character('mom');p.mesh.scale.setScalar(.55);p.mesh.position.set((i%2?3.1:-3.1),1.6,-3.5-Math.floor(i/2)*3.1);scene.add(p.mesh);passengers.push(p)}
+max.mesh.position.set(.95,2.85,4.2);mom.mesh.position.set(-1.15,2.85,4.2);
+const passengers=[];for(let i=0;i<4;i++){const p=character('mom');p.mesh.scale.setScalar(.55);p.mesh.position.set((i%2?3.1:-3.1),1.9,-4.5-Math.floor(i/2)*3.1);scene.add(p.mesh);passengers.push(p)}
 // Window-side armrest and small tray props.
-box(1.8,.16,1.1,trim,-.1,1.15,3.5);box(.8,.05,.45,mat('#e6e2d8'),-.1,1.27,3.5);
+box(1.8,.16,1.1,trim,-.1,1.15,5.0);box(.8,.05,.45,mat('#e6e2d8'),-.1,1.27,5.0);
 window.renderAt=(t)=>{max.draw(t,t>7.3?.9:0,t<4?1:-.7);mom.draw(t,t>8?.2:0,t<4?-1:.8);max.tex.needsUpdate=true;mom.tex.needsUpdate=true;
 passengers.forEach((p,i)=>{p.draw(t+i*.2,0,Math.sin(t+i)*.2);p.tex.needsUpdate=true});
 let shot=t<3.5?0:t<7?1:2;
-if(shot===0){camera.position.set(0,3.1,13.2);camera.lookAt(0,2.5,-1.2)}
-else if(shot===1){camera.position.set(2.1,3.15,8.5);camera.lookAt(.85,2.65,2.7)}
-else{camera.position.set(-2.6,3.05,8.7);camera.lookAt(-1.1,2.55,2.8)}
+if(shot===0){camera.position.set(0,3.4,15.5);camera.lookAt(0,2.75,-1.5)}
+else if(shot===1){camera.position.set(2.2,3.5,11.2);camera.lookAt(.95,2.9,4.2)}
+else{camera.position.set(-2.8,3.5,11.5);camera.lookAt(-1.15,2.9,4.2)}
 max.mesh.rotation.y=shot===1?-.08:.03;mom.mesh.rotation.y=shot===2?.08:-.03;
 renderer.render(scene,camera)};
 window.renderAt(0);
